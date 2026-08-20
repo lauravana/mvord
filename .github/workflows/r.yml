@@ -49,5 +49,5 @@ jobs:
 
       - name: Install and test the package
         run: |
-          Rscript -e "devtools::install_local('.', dependencies = TRUE)"
-          Rscript -e "rcmdcheck::rcmdcheck(args = '--no-manual', error_on = 'warning')"
+          R CMD build .
+          R CMD CHECK --as-cran mvord.1.2.6.tar.gz
