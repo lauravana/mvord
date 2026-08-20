@@ -1,0 +1,70 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+#
+# See https://github.com/r-lib/actions/tree/master/examples#readme for
+# additional example workflows available for the R community.
+
+name: R
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Test in no-LD environment
+    
+    strategy:
+      matrix:
+        r-version: ['3.6.3', '4.6.1']
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            libxml2-dev \
+            libreadline-dev \
+            liblzma-dev \
+            libbz2-dev \
+            libpcre2-dev \
+            libicu-dev
+          
+      - name: Download and build R without long double
+        run: |
+          # Download R source
+          wget https://cran.r-project.org/src/base/R-4/R-4.3.0.tar.gz
+          tar -xzf R-4.3.0.tar.gz
+          cd R-4.3.0
+
+          # Configure R without long double
+          ./configure --disable-long-double --enable-R-framework=no --with-blas=yes --with-lapack=yes
+
+          # Build and install R
+          make -j4
+          sudo make install
+          
+      - name: Set up R ${{ matrix.r-version }}
+        uses: r-lib/actions/setup-r@f57f1301a053485946083d7a45022b278929a78a
+        with:
+          r-version: ${{ matrix.r-version }}
+      - name: Install dependencies
+        run: |
+          install.packages(c("remotes", "rcmdcheck"))
+          remotes::install_deps(dependencies = TRUE)
+        shell: Rscript {0}
+      - name: Check
+        run: rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "error")
+        shell: Rscript {0}
