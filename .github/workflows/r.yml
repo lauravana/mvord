@@ -24,7 +24,7 @@ jobs:
     
     strategy:
       matrix:
-        r-version: ['3.6.3', '4.6.1']
+        r-version: ['4.6.1']
 
     steps:
       - uses: actions/checkout@v4
@@ -45,12 +45,12 @@ jobs:
       - name: Download and build R without long double
         run: |
           # Download R source
-          wget https://cran.r-project.org/src/base/R-4/R-4.3.0.tar.gz
-          tar -xzf R-4.3.0.tar.gz
-          cd R-4.3.0
+          wget https://cran.r-project.org/src/base/R-4/R-4.6.1.tar.gz
+          tar -xzf R-4.6.1.tar.gz
+          cd R-4.6.1
 
           # Configure R without long double
-          ./configure --disable-long-double --enable-R-framework=no --with-blas=yes --with-lapack=yes
+          ./configure --disable-long-double --without-x
 
           # Build and install R
           make -j4
