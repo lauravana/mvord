@@ -37,7 +37,7 @@ jobs:
           cd R-4.6.1
 
           # Configure R without long double
-          ./configure --disable-long-double
+          ./configure --disable-long-double --without-x
 
           # Build and install R
           make -j4
