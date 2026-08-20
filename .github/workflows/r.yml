@@ -1,0 +1,53 @@
+name: R-no-LD-check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test-no-ld:
+    runs-on: ubuntu-latest
+    name: Test in no-LD environment
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            libxml2-dev \
+            libreadline-dev \
+            liblzma-dev \
+            libbz2-dev \
+            libpcre2-dev \
+            libicu-dev
+
+      - name: Download and build R without long double
+        run: |
+          # Download R source
+          wget https://cran.r-project.org/src/base/R-4/R-4.6.1.tar.gz
+          tar -xzf R-4.6.1.tar.gz
+          cd R-4.6.1
+
+          # Configure R without long double
+          ./configure --disable-long-double --enable-R-framework=no --with-blas=yes --with-lapack=yes
+
+          # Build and install R
+          make -j4
+          sudo make install
+
+      - name: Install package dependencies
+        run: |
+          Rscript -e "install.packages(c('devtools', 'rcmdcheck'), repos = 'https://cloud.r-project.org/')"
+
+      - name: Install and test the package
+        run: |
+          Rscript -e "devtools::install_local('.', dependencies = TRUE)"
+          Rscript -e "rcmdcheck::rcmdcheck(args = '--no-manual', error_on = 'warning')"
