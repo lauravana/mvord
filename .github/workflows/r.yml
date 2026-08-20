@@ -37,7 +37,7 @@ jobs:
           cd R-4.6.1
 
           # Configure R without long double
-          ./configure --disable-long-double --enable-R-framework=no --with-blas=yes --with-lapack=yes
+          ./configure --disable-long-double
 
           # Build and install R
           make -j4
