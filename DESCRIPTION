@@ -1,7 +1,7 @@
 Package: mvord
 Title: Multivariate Ordinal Regression Models
-Version: 1.2.6
-Date: 2025-06-02
+Version: 1.2.7
+Date: 2026-08-20
 Authors@R: c(
     person("Rainer", "Hirk", role = c("aut")),
     person("Kurt", "Hornik", role = c("aut"), 
@@ -22,4 +22,4 @@ URL: https://github.com/lauravana/mvord
 BugReports: https://github.com/lauravana/mvord/issues
 Encoding: UTF-8
 NeedsCompilation: yes
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.1.0
